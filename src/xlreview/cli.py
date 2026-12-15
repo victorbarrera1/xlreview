@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import __version__, render, show
@@ -62,6 +63,42 @@ def cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_textconv(args: argparse.Namespace) -> int:
+    sys.stdout.write(show.textconv(load(args.file)))
+    return 0
+
+
+def cmd_gitdiff(args: argparse.Namespace) -> int:
+    """Called by git as: path old-file old-hex old-mode new-file new-hex new-mode."""
+    old = None if _missing(args.old_file) else args.old_file
+    new = None if _missing(args.new_file) else args.new_file
+    try:
+        result = review(old, new)
+    except WorkbookError as exc:
+        sys.stdout.write(f"xlreview: {args.path}: {exc}\n")
+        return 0
+    result.old_path = f"a/{args.path}" if old else "/dev/null"
+    result.new_path = f"b/{args.path}" if new else "/dev/null"
+    color = render.use_color(sys.stdout) or os.environ.get("GIT_PAGER_IN_USE") == "true"
+    sys.stdout.write(f"diff --xlreview a/{args.path} b/{args.path}\n")
+    sys.stdout.write(render.text(result, color=color, limit=args.limit))
+    return 0
+
+
+def cmd_git_setup(args: argparse.Namespace) -> int:
+    from . import gitdriver
+
+    try:
+        done = gitdriver.setup(global_=args.global_)
+    except Exception as exc:
+        print(f"xlreview: git setup failed: {exc}", file=sys.stderr)
+        return 2
+    for line in done:
+        print(line)
+    print("Now `git diff` shows xlreview's report for .xlsx and .xlsm files.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="xlreview",
@@ -91,6 +128,20 @@ def build_parser() -> argparse.ArgumentParser:
     show_cmd.add_argument("--cells", metavar="RANGE", help="list the cells of a range, like Sales!B2:D9")
     show_cmd.add_argument("--format", choices=("text", "json"), default="text")
     show_cmd.set_defaults(func=cmd_show)
+
+    conv = sub.add_parser("textconv", help="one line per row, for git's textconv")
+    conv.add_argument("file")
+    conv.set_defaults(func=cmd_textconv)
+
+    gitdiff = sub.add_parser("gitdiff", help="external diff program for git (see git-setup)")
+    for name in ("path", "old_file", "old_hex", "old_mode", "new_file", "new_hex", "new_mode"):
+        gitdiff.add_argument(name)
+    gitdiff.add_argument("--limit", type=int, default=40)
+    gitdiff.set_defaults(func=cmd_gitdiff)
+
+    setup = sub.add_parser("git-setup", help="make git diff use xlreview for .xlsx files")
+    setup.add_argument("--global", dest="global_", action="store_true", help="for every repository")
+    setup.set_defaults(func=cmd_git_setup)
     return parser
 
 
