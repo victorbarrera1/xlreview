@@ -99,6 +99,13 @@ def cmd_git_setup(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mcp(args: argparse.Namespace) -> int:
+    from . import mcp
+
+    mcp.serve()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="xlreview",
@@ -142,6 +149,9 @@ def build_parser() -> argparse.ArgumentParser:
     setup = sub.add_parser("git-setup", help="make git diff use xlreview for .xlsx files")
     setup.add_argument("--global", dest="global_", action="store_true", help="for every repository")
     setup.set_defaults(func=cmd_git_setup)
+
+    server = sub.add_parser("mcp", help="run the MCP server (stdio) for AI agents")
+    server.set_defaults(func=cmd_mcp)
     return parser
 
 
