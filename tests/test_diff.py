@@ -91,7 +91,7 @@ def test_sheets_added_removed_renamed_and_names(make):
     assert ("sheet_added", "Extra", 1) in kinds(result)
     assert ("sheet_removed", "Old", 1) in kinds(result)
     added = next(c for c in result.changes if c.kind == "sheet_added")
-    assert added.new == "A1:A2, 2 cells, 1 formulas"
+    assert added.new == "A1:A2, 2 cells, 1 formula"
 
 
 def test_references_to_a_renamed_sheet_are_not_changes(make):
