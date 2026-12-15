@@ -130,8 +130,9 @@ xlreview git-setup --global   # every repository
 ```
 
 This sets `diff.xlreview.command` and `diff.xlreview.textconv` and adds
-`*.xlsx diff=xlreview` to `.gitattributes`. After that, `git diff` and `git show` print
-xlreview's review for workbooks, and `git log -p` prints one line per row.
+`*.xlsx diff=xlreview` to `.gitattributes`. After that, `git diff` (and `git show --ext-diff`)
+prints xlreview's review for workbooks, and `git show` and `git log -p` print a line-by-line
+diff of the cells, one line per row.
 
 ## Use it in CI
 
