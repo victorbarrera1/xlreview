@@ -248,7 +248,7 @@ def hidden_sheets(changes: list[Change], new: Workbook) -> Iterator[Risk]:
 
 
 def not_recalculated(review: Review, new: Workbook) -> Iterator[Risk]:
-    if new.recalculated is False:
+    if new.recalculated is False and review.changes:
         yield _risk(
             "not-recalculated",
             None,
