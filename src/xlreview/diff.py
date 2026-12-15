@@ -43,6 +43,7 @@ class Item:
     old: str | None = None
     new: str | None = None
     label: str | None = None
+    final: bool = False
 
 
 @dataclass
@@ -282,7 +283,9 @@ def _sheet_summary(sheet: Sheet) -> str:
     formulas = sum(1 for c in sheet.cells.values() if c.is_formula)
     used = span((1, 1, sheet.max_row, sheet.max_col)) if sheet.cells else "empty"
     hidden = ", hidden" if sheet.hidden else ""
-    return f"{used}, {len(sheet.cells)} cells, {formulas} formulas{hidden}"
+    cells = "1 cell" if len(sheet.cells) == 1 else f"{len(sheet.cells)} cells"
+    count = "1 formula" if formulas == 1 else f"{formulas} formulas"
+    return f"{used}, {cells}, {count}{hidden}"
 
 
 def compare(old: Workbook, new: Workbook) -> Review:
@@ -354,5 +357,5 @@ def compare(old: Workbook, new: Workbook) -> Review:
 
     order = {kind: i for i, kind in enumerate(KINDS)}
     sheet_order = {s.name: i for i, s in enumerate(new.sheets)}
-    review.changes.sort(key=lambda c: (order[c.kind], sheet_order.get(c.sheet, -1)))
+    review.changes.sort(key=lambda c: (sheet_order.get(c.sheet, len(sheet_order)), order[c.kind]))
     return review
