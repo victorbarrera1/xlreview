@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - `xlreview diff`: reviews what changed between two versions of an `.xlsx` or `.xlsm` workbook, with changes grouped by kind and by formula pattern (R1C1), so many cells with the same new formula are one line.
@@ -19,4 +21,5 @@ All notable changes to this project are documented here. The format is based on
 - `xlreview mcp`: MCP server over stdio with `describe_workbook`, `read_cells` and `diff_workbooks`.
 - Example in `examples/budget`, a GitHub Actions recipe in `docs/github-actions.md`, and CI on Linux, macOS and Windows with Python 3.10 to 3.14.
 
-[Unreleased]: https://github.com/victorbarrera1/xlreview/commits/develop
+[Unreleased]: https://github.com/victorbarrera1/xlreview/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/victorbarrera1/xlreview/releases/tag/v0.1.0
